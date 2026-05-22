@@ -50,3 +50,43 @@ Useful flags:
 $env:PYTHONPATH = "src"
 python -m unittest discover -s tests -v
 ```
+
+## Sample Output
+
+Sample log:
+
+```text
+PS C:\Users\username\Desktop\leftover-cleanup> python -m leftover_cleanup "Visual Studio Code" --publisher "Microsoft Corporation" --exe-name "Code.exe" --install-path "C:\Users\username\AppData\Local\Programs\Microsoft VS Code" --no-input
+Scan target: Visual Studio Code
+Publisher hint: Microsoft Corporation
+Executable hint: Code.exe
+
+Discovered install roots:
+  - C:\Users\username\AppData\Local\Programs\Microsoft VS Code
+
+Warnings:
+  - Skipped 18 protected filesystem locations due to access restrictions.
+  - Skipped 9 protected registry keys due to access restrictions.
+  - Skipped 3 missing registry keys that were unavailable during scan.
+
+MEDIUM confidence findings (3):
+  - [filesystem] C:\Users\username\AppData\Roaming\Code
+    scope: roaming_appdata
+    reasons: executable name match, matched in multiple fields
+  - [filesystem] C:\Users\username\Desktop\Visual Studio Code.lnk
+    scope: user_desktop
+    reasons: exact app name match, matched in multiple fields
+  - [registry] HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{VSCode}
+    scope: hkcu_uninstall
+    reasons: app name match, executable name match
+
+LOW confidence findings (2):
+  - [filesystem] C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Visual Studio Code\Visual Studio Code.lnk
+    scope: common_start_menu
+    reasons: app name match, matched in multiple fields
+  - [registry] HKCU\Software\Classes\vscode
+    scope: hkcu_classes
+    reasons: app name match
+```
+
+This is a sample output only. Actual results depend on the application, its install method, and the current state of the system.
