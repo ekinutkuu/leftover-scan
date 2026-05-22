@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import unittest
 
-from leftover_cleanup.discovery.shortcut_inspector import _build_shortcut_resolution_command
+from leftover_scan.discovery.shortcut_inspector import _build_shortcut_resolution_command
 
 
 class ShortcutInspectorTests(unittest.TestCase):

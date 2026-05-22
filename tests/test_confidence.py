@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import unittest
 
-from leftover_cleanup.matchers.text_matcher import match_text, merge_signals
-from leftover_cleanup.models.app_identity import AppIdentity
-from leftover_cleanup.models.finding import ConfidenceLevel, FindingKind
-from leftover_cleanup.scoring.confidence import score_match
+from leftover_scan.matchers.text_matcher import match_text, merge_signals
+from leftover_scan.models.app_identity import AppIdentity
+from leftover_scan.models.finding import ConfidenceLevel, FindingKind
+from leftover_scan.scoring.confidence import score_match
 
 
 class ConfidenceTests(unittest.TestCase):

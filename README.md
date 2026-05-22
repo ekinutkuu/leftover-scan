@@ -1,6 +1,6 @@
-# Leftover Cleanup
+# Leftover Scan
 
-Leftover Cleanup is a read-only Windows CLI tool for finding files, folders, registry entries, scheduled tasks, and services that may remain after an application is removed.
+Leftover Scan is a read-only Windows CLI tool for finding files, folders, registry entries, scheduled tasks, and services that may remain after an application is removed.
 
 The goal is not to uninstall software. The goal is to detect likely leftovers with a modular scanning flow and confidence-based reporting.
 
@@ -19,21 +19,21 @@ From PowerShell:
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m leftover_cleanup "App Name"
+python -m leftover_scan "App Name"
 ```
 
 Example with optional hints:
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m leftover_cleanup "App Name" --publisher "Vendor Name" --exe-name "app.exe" --install-path "C:\Program Files\App Name"
+python -m leftover_scan "App Name" --publisher "Vendor Name" --exe-name "app.exe" --install-path "C:\Program Files\App Name"
 ```
 
 Extended scan example:
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m leftover_cleanup "App Name" --include-extended --include-user-data --json-output report.json
+python -m leftover_scan "App Name" --include-extended --include-user-data --json-output report.json
 ```
 
 Useful flags:
@@ -56,7 +56,7 @@ python -m unittest discover -s tests -v
 Sample log:
 
 ```text
-PS C:\Users\username\Desktop\leftover-cleanup> python -m leftover_cleanup "Visual Studio Code" --publisher "Microsoft Corporation" --exe-name "Code.exe" --install-path "C:\Users\username\AppData\Local\Programs\Microsoft VS Code" --no-input
+PS C:\Users\username\Desktop\leftover-scan> python -m leftover_scan "Visual Studio Code" --publisher "Microsoft Corporation" --exe-name "Code.exe" --install-path "C:\Users\username\AppData\Local\Programs\Microsoft VS Code" --no-input
 Scan target: Visual Studio Code
 Publisher hint: Microsoft Corporation
 Executable hint: Code.exe

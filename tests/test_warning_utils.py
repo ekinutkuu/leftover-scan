@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from leftover_cleanup.utils.warning_utils import ScanWarningCollector
+from leftover_scan.utils.warning_utils import ScanWarningCollector
 
 
 class WarningUtilsTests(unittest.TestCase):

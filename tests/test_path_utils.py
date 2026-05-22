@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from leftover_cleanup.utils.path_utils import extract_executable_path, is_path_within, to_install_root
+from leftover_scan.utils.path_utils import extract_executable_path, is_path_within, to_install_root
 
 
 class PathUtilsTests(unittest.TestCase):

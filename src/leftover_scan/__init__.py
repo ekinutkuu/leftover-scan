@@ -1,4 +1,4 @@
-"""Leftover cleanup package."""
+"""Leftover scan package."""
 
 __all__ = ["__version__"]
 

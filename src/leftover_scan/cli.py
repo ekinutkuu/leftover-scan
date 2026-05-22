@@ -13,8 +13,8 @@ from .reporting.terminal_reporter import TerminalReporter
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="leftover-cleanup",
-        description="Read-only Windows leftover detection CLI.",
+        prog="leftover-scan",
+        description="Read-only Windows leftover scan CLI.",
     )
     parser.add_argument("app_name", nargs="?")
     parser.add_argument("--publisher")

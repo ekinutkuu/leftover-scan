@@ -1,4 +1,4 @@
-# Leftover Cleanup - Gelistirme Dokumani
+# Leftover Scan - Gelistirme Dokumani
 
 ## 1. Dokumanin Amaci
 
@@ -289,9 +289,9 @@ Zayif sinyaller:
 Ilk surum icin onerilen paket yapisi:
 
 ```text
-leftover_cleanup/
+leftover_scan/
   src/
-    leftover_cleanup/
+    leftover_scan/
       cli.py
       config.py
       models/

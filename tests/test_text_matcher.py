@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from leftover_cleanup.matchers.text_matcher import match_text, merge_signals
-from leftover_cleanup.models.app_identity import AppIdentity
+from leftover_scan.matchers.text_matcher import match_text, merge_signals
+from leftover_scan.models.app_identity import AppIdentity
 
 
 class TextMatcherTests(unittest.TestCase):

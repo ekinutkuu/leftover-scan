@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import unittest
 
-from leftover_cleanup.models.app_identity import AppIdentity
-from leftover_cleanup.models.finding import ConfidenceLevel, Finding, FindingKind
-from leftover_cleanup.models.scan_result import ScanResult
-from leftover_cleanup.reporting.terminal_reporter import ANSI_AMBER, ANSI_RESET, TerminalReporter
+from leftover_scan.models.app_identity import AppIdentity
+from leftover_scan.models.finding import ConfidenceLevel, Finding, FindingKind
+from leftover_scan.models.scan_result import ScanResult
+from leftover_scan.reporting.terminal_reporter import ANSI_AMBER, ANSI_RESET, TerminalReporter
 
 
 class TerminalReporterTests(unittest.TestCase):
