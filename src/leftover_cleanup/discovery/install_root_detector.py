@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from ..models.app_identity import AppIdentity
 from ..utils.path_utils import dedupe_paths, extract_executable_path, is_broad_system_root, to_install_root
 from ..utils.registry_utils import open_key, read_value, registry_available
+from ..utils.warning_utils import is_not_found_error
 from ..utils.windows_env import WindowsEnvironment
 from .shortcut_inspector import ShortcutInspector
 from .uninstall_registry_reader import UninstallRegistryReader
@@ -67,7 +68,8 @@ class InstallRootDetector:
                     default_value = read_value(key, None)
                     path_value = read_value(key, "Path")
             except OSError as exc:
-                warnings.append(f"Could not inspect App Paths key {hive_name}\\{subkey}: {exc}")
+                if not is_not_found_error(exc):
+                    warnings.append(f"Could not inspect App Paths key {hive_name}\\{subkey}: {exc}")
                 continue
             for raw_value in (default_value, path_value):
                 install_root = _coerce_install_root(raw_value if isinstance(raw_value, str) else None)

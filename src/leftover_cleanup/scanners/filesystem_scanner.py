@@ -8,6 +8,7 @@ from ..matchers.path_matcher import is_excluded_path, match_path
 from ..models.finding import Finding, FindingKind
 from ..models.scan_request import ScanRequest
 from ..scoring.confidence import score_match
+from ..utils.warning_utils import ScanWarningCollector
 from ..utils.windows_env import WindowsEnvironment
 
 
@@ -17,7 +18,7 @@ class FilesystemScanner:
 
     def scan(self, request: ScanRequest, excluded_roots: list[str]) -> tuple[list[Finding], list[str]]:
         findings: list[Finding] = []
-        warnings: list[str] = []
+        collector = ScanWarningCollector()
         scopes = get_filesystem_scopes(
             self.environment,
             include_user_data=request.include_user_data,
@@ -34,10 +35,10 @@ class FilesystemScanner:
                     excluded_roots=excluded_roots,
                     risky_user_data=scope.risky_user_data,
                     shared_area=scope.shared_area,
-                    warnings=warnings,
+                    warning_collector=collector,
                 )
             )
-        return findings, warnings
+        return findings, collector.finalize()
 
     def _scan_scope(
         self,
@@ -48,7 +49,7 @@ class FilesystemScanner:
         excluded_roots: list[str],
         risky_user_data: bool,
         shared_area: bool,
-        warnings: list[str],
+        warning_collector: ScanWarningCollector,
     ) -> list[Finding]:
         findings: list[Finding] = []
         stack: list[tuple[Path, int]] = [(root, 0)]
@@ -81,5 +82,5 @@ class FilesystemScanner:
                         if entry.is_dir(follow_symlinks=False) and depth + 1 < request.max_filesystem_depth:
                             stack.append((entry_path, depth + 1))
             except (OSError, PermissionError) as exc:
-                warnings.append(f"Could not scan filesystem scope {current_dir}: {exc}")
+                warning_collector.add_scan_exception("filesystem locations", str(current_dir), exc)
         return findings

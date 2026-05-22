@@ -6,16 +6,17 @@ from ..models.finding import Finding, FindingKind
 from ..models.scan_request import ScanRequest
 from ..scoring.confidence import score_match
 from ..utils.registry_utils import coerce_value_text, iter_subkeys, iter_values, open_key, registry_available
+from ..utils.warning_utils import ScanWarningCollector
 
 
 class RegistryScanner:
     def scan(self, request: ScanRequest, excluded_roots: list[str]) -> tuple[list[Finding], list[str]]:
         del excluded_roots
         findings: list[Finding] = []
-        warnings: list[str] = []
+        collector = ScanWarningCollector()
         if not registry_available():
-            warnings.append("Registry scan skipped because registry access is unavailable.")
-            return findings, warnings
+            collector.add_message("Registry scan skipped because registry access is unavailable.")
+            return findings, collector.finalize()
 
         for scope in get_registry_scopes():
             findings.extend(
@@ -25,10 +26,10 @@ class RegistryScanner:
                     scope_label=scope.label,
                     request=request,
                     shared_area=scope.shared_area,
-                    warnings=warnings,
+                    warning_collector=collector,
                 )
             )
-        return findings, warnings
+        return findings, collector.finalize()
 
     def _scan_scope(
         self,
@@ -38,7 +39,7 @@ class RegistryScanner:
         scope_label: str,
         request: ScanRequest,
         shared_area: bool,
-        warnings: list[str],
+        warning_collector: ScanWarningCollector,
     ) -> list[Finding]:
         findings: list[Finding] = []
         stack: list[tuple[str, int]] = [(subkey, 0)]
@@ -105,5 +106,5 @@ class RegistryScanner:
                             child_subkey = child_name if not current_subkey else f"{current_subkey}\\{child_name}"
                             stack.append((child_subkey, depth + 1))
             except OSError as exc:
-                warnings.append(f"Could not scan registry scope {hive_name}\\{current_subkey}: {exc}")
+                warning_collector.add_scan_exception("registry keys", f"{hive_name}\\{current_subkey}", exc)
         return findings

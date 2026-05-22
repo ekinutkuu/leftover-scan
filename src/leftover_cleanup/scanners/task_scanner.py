@@ -7,6 +7,7 @@ from ..matchers.text_matcher import match_text, merge_signals
 from ..models.finding import Finding, FindingKind
 from ..models.scan_request import ScanRequest
 from ..scoring.confidence import score_match
+from ..utils.warning_utils import ScanWarningCollector
 from ..utils.windows_env import WindowsEnvironment
 
 
@@ -17,10 +18,10 @@ class TaskScanner:
     def scan(self, request: ScanRequest, excluded_roots: list[str]) -> tuple[list[Finding], list[str]]:
         del excluded_roots
         findings: list[Finding] = []
-        warnings: list[str] = []
+        collector = ScanWarningCollector()
         root = self.environment.tasks_root
         if not root.exists():
-            return findings, warnings
+            return findings, collector.finalize()
 
         stack: list[tuple[Path, int]] = [(root, 0)]
         while stack:
@@ -51,8 +52,8 @@ class TaskScanner:
                                 )
                             )
             except (OSError, PermissionError) as exc:
-                warnings.append(f"Could not scan task directory {current_dir}: {exc}")
-        return findings, warnings
+                collector.add_scan_exception("task directories", str(current_dir), exc)
+        return findings, collector.finalize()
 
 
 def _read_text_preview(path: Path) -> str | None:
