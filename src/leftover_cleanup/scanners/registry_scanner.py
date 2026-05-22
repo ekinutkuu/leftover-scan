@@ -6,11 +6,11 @@ from ..models.finding import Finding, FindingKind
 from ..models.scan_request import ScanRequest
 from ..scoring.confidence import score_match
 from ..utils.registry_utils import coerce_value_text, iter_subkeys, iter_values, open_key, registry_available
-from ..utils.warning_utils import ScanWarningCollector
+from ..utils.warning_utils import ScanWarningCollector, WarningReport
 
 
 class RegistryScanner:
-    def scan(self, request: ScanRequest, excluded_roots: list[str]) -> tuple[list[Finding], list[str]]:
+    def scan(self, request: ScanRequest, excluded_roots: list[str]) -> tuple[list[Finding], WarningReport]:
         del excluded_roots
         findings: list[Finding] = []
         collector = ScanWarningCollector()

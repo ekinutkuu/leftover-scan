@@ -26,6 +26,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-registry-depth", type=int, default=4)
     parser.add_argument("--json-output", type=Path)
     parser.add_argument(
+        "--verbose-warnings",
+        action="store_true",
+        help="Show detailed warning lines instead of only summarized warning counts.",
+    )
+    parser.add_argument(
         "--no-input",
         action="store_true",
         help="Do not prompt for missing optional inputs.",
@@ -67,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     result = ScanEngine().scan(request)
-    print(TerminalReporter().render(result))
+    print(TerminalReporter().render(result, verbose_warnings=args.verbose_warnings))
 
     if args.json_output is not None:
         JsonReporter().write(result, args.json_output)

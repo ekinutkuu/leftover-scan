@@ -5,7 +5,7 @@ from ..models.scan_result import ScanResult
 
 
 class TerminalReporter:
-    def render(self, result: ScanResult) -> str:
+    def render(self, result: ScanResult, *, verbose_warnings: bool = False) -> str:
         lines: list[str] = []
         lines.append(f"Scan target: {result.identity.app_name}")
         if result.identity.publisher:
@@ -25,6 +25,12 @@ class TerminalReporter:
             lines.append("")
             lines.append("Warnings:")
             for warning in result.warnings:
+                lines.append(f"  - {warning}")
+
+        if verbose_warnings and result.verbose_warnings:
+            lines.append("")
+            lines.append("Verbose warning details:")
+            for warning in result.verbose_warnings:
                 lines.append(f"  - {warning}")
 
         if not result.findings:

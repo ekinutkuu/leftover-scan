@@ -25,6 +25,7 @@ class ScanEngine:
         detection = self.install_root_detector.detect(request.identity)
         findings: list[Finding] = []
         warnings = list(detection.warnings)
+        verbose_warnings = list(detection.warnings)
         errors: list[str] = []
 
         scanner_batches = [
@@ -33,9 +34,10 @@ class ScanEngine:
             self.task_scanner.scan(request, detection.roots),
             self.service_scanner.scan(request, detection.roots),
         ]
-        for batch_findings, batch_warnings in scanner_batches:
+        for batch_findings, warning_report in scanner_batches:
             findings.extend(batch_findings)
-            warnings.extend(batch_warnings)
+            warnings.extend(warning_report.summary)
+            verbose_warnings.extend(warning_report.detailed)
 
         deduped = self._dedupe_findings(findings)
         deduped.sort(key=self._finding_sort_key)
@@ -44,6 +46,7 @@ class ScanEngine:
             discovered_install_roots=detection.roots,
             findings=deduped,
             warnings=self._dedupe_strings(warnings),
+            verbose_warnings=self._dedupe_strings(verbose_warnings),
             errors=errors,
         )
 

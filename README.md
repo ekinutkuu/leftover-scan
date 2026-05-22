@@ -36,6 +36,14 @@ $env:PYTHONPATH = "src"
 python -m leftover_cleanup "App Name" --include-extended --include-user-data --json-output report.json
 ```
 
+Useful flags:
+
+- `--include-extended`: scan additional Windows locations such as service profile AppData paths and the `Packages` directory.
+- `--include-user-data`: include riskier user data locations like `Documents`, `Pictures`, and `Downloads`.
+- `--json-output report.json`: write the scan result to a JSON file.
+- `--verbose-warnings`: show individual warning lines instead of only summarized warning counts.
+- `--no-input`: disable interactive prompts and rely only on CLI arguments.
+
 ## Tests
 
 ```powershell

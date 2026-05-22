@@ -8,7 +8,7 @@ from ..matchers.path_matcher import is_excluded_path, match_path
 from ..models.finding import Finding, FindingKind
 from ..models.scan_request import ScanRequest
 from ..scoring.confidence import score_match
-from ..utils.warning_utils import ScanWarningCollector
+from ..utils.warning_utils import ScanWarningCollector, WarningReport
 from ..utils.windows_env import WindowsEnvironment
 
 
@@ -16,7 +16,7 @@ class FilesystemScanner:
     def __init__(self, environment: WindowsEnvironment) -> None:
         self.environment = environment
 
-    def scan(self, request: ScanRequest, excluded_roots: list[str]) -> tuple[list[Finding], list[str]]:
+    def scan(self, request: ScanRequest, excluded_roots: list[str]) -> tuple[list[Finding], WarningReport]:
         findings: list[Finding] = []
         collector = ScanWarningCollector()
         scopes = get_filesystem_scopes(
