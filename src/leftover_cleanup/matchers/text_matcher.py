@@ -19,6 +19,38 @@ GENERIC_TOKENS = {
     "updater",
 }
 
+PUBLISHER_NOISE_TOKENS = GENERIC_TOKENS | {
+    "co",
+    "company",
+    "corp",
+    "corporation",
+    "digital",
+    "entertainment",
+    "games",
+    "gaming",
+    "gmbh",
+    "group",
+    "holdings",
+    "inc",
+    "incorporated",
+    "interactive",
+    "international",
+    "limited",
+    "llc",
+    "ltd",
+    "media",
+    "network",
+    "networks",
+    "pte",
+    "software",
+    "solutions",
+    "studio",
+    "studios",
+    "systems",
+    "technologies",
+    "technology",
+}
+
 
 def normalize_text(value: str | None) -> str:
     if not value:
@@ -35,8 +67,9 @@ def tokenize(value: str | None) -> tuple[str, ...]:
     return tuple(dict.fromkeys(normalized.split()))
 
 
-def significant_tokens(value: str | None) -> tuple[str, ...]:
-    tokens = [token for token in tokenize(value) if len(token) >= 3 and token not in GENERIC_TOKENS]
+def significant_tokens(value: str | None, *, noise_tokens: set[str] | None = None) -> tuple[str, ...]:
+    blocked_tokens = noise_tokens or GENERIC_TOKENS
+    tokens = [token for token in tokenize(value) if len(token) >= 3 and token not in blocked_tokens]
     if tokens:
         return tuple(tokens)
     return tuple(token for token in tokenize(value) if len(token) >= 3)
@@ -64,7 +97,7 @@ def match_text(candidate_text: str | None, identity: AppIdentity, field_name: st
     candidate_tokens = set(tokenize(candidate_text))
     app_name = normalize_text(identity.app_name)
     app_tokens = set(significant_tokens(identity.app_name))
-    publisher_tokens = set(significant_tokens(identity.publisher))
+    publisher_tokens = set(significant_tokens(identity.publisher, noise_tokens=PUBLISHER_NOISE_TOKENS))
     exe_name = normalize_text(identity.exe_stem)
 
     exact_app_name = bool(app_name) and normalized_candidate == app_name
@@ -74,7 +107,7 @@ def match_text(candidate_text: str | None, identity: AppIdentity, field_name: st
     if not partial_app_name and app_tokens:
         partial_app_name = app_tokens.issubset(candidate_tokens) or bool(app_tokens & candidate_tokens)
 
-    publisher_match = bool(publisher_tokens and publisher_tokens & candidate_tokens)
+    publisher_match = _publisher_matches_candidate(publisher_tokens, candidate_tokens)
     exe_match = bool(exe_name and (normalized_candidate == exe_name or exe_name in normalized_candidate))
 
     matched_terms: set[str] = set()
@@ -113,3 +146,15 @@ def merge_signals(*signals: MatchSignals) -> MatchSignals:
         matched_fields=tuple(matched_fields),
         generic_only=all(signal.generic_only for signal in filtered),
     )
+
+
+def _publisher_matches_candidate(
+    publisher_tokens: set[str],
+    candidate_tokens: set[str],
+) -> bool:
+    if not publisher_tokens:
+        return False
+    matched_tokens = publisher_tokens & candidate_tokens
+    if len(publisher_tokens) == 1:
+        return bool(matched_tokens)
+    return len(matched_tokens) >= 2

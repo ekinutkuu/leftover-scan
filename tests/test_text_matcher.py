@@ -28,6 +28,24 @@ class TextMatcherTests(unittest.TestCase):
         self.assertTrue(signals.publisher_match)
         self.assertTrue(signals.exe_match)
 
+    def test_match_text_does_not_match_publisher_on_generic_entertainment_token(self) -> None:
+        identity = AppIdentity(
+            app_name="Neverness To Everness",
+            publisher="N2E Entertainment PTE. LTD.",
+        )
+        signals = match_text("Blizzard Entertainment", identity, "publisher")
+
+        self.assertFalse(signals.publisher_match)
+
+    def test_match_text_matches_publisher_on_distinctive_token(self) -> None:
+        identity = AppIdentity(
+            app_name="Neverness To Everness",
+            publisher="N2E Entertainment PTE. LTD.",
+        )
+        signals = match_text("N2E Launcher", identity, "publisher")
+
+        self.assertTrue(signals.publisher_match)
+
 
 if __name__ == "__main__":
     unittest.main()
