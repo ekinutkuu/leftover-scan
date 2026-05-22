@@ -42,14 +42,10 @@ class ShortcutInspector:
         return dedupe_paths(candidates), warnings
 
     def _resolve_shortcut_target(self, shortcut_path: Path) -> tuple[str | None, str | None]:
-        command = (
-            "$wsh = New-Object -ComObject WScript.Shell; "
-            "$shortcut = $wsh.CreateShortcut($args[0]); "
-            "$shortcut.TargetPath"
-        )
+        command = _build_shortcut_resolution_command(shortcut_path)
         try:
             result = subprocess.run(
-                ["powershell", "-NoProfile", "-Command", command, str(shortcut_path)],
+                ["powershell", "-NoProfile", "-Command", command],
                 capture_output=True,
                 text=True,
                 timeout=5,
@@ -62,3 +58,12 @@ class ShortcutInspector:
             stderr = result.stderr.strip() or "empty shortcut target"
             return None, f"Could not inspect shortcut {shortcut_path}: {stderr}"
         return target, None
+
+
+def _build_shortcut_resolution_command(shortcut_path: Path) -> str:
+    escaped_path = str(shortcut_path).replace("'", "''")
+    return (
+        "$wsh = New-Object -ComObject WScript.Shell; "
+        f"$shortcut = $wsh.CreateShortcut('{escaped_path}'); "
+        "$shortcut.TargetPath"
+    )
